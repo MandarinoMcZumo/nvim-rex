@@ -2,7 +2,7 @@
 local root = vim.fn.getcwd()
 vim.go.loadplugins = true
 local installed = vim.env.REX_SPLITS_LAZY_ROOT or (vim.fn.stdpath("data") .. "/lazy")
-vim.env.REX_SESSION, vim.env.REX_BLOCK, vim.env.HERDR_ENV = "session:test", "block:test", "1"
+vim.env.REX_BLOCK, vim.env.HERDR_ENV = "block:test", "1"
 vim.opt.rtp:prepend(installed .. "/lazy.nvim")
 local custom = arg[1] == "alt"
 local spec = dofile(root .. (custom and "/examples/lazy-custom.lua" or "/examples/lazy.lua"))

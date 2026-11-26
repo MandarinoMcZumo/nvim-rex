@@ -2,7 +2,7 @@
 -- Neovim windows and key maps are real; Rex session state and transport are simulated.
 local root = vim.fn.getcwd()
 vim.opt.rtp:prepend(root)
-vim.env.REX_SESSION, vim.env.REX_BLOCK = "session:test", "block:editor"
+vim.env.REX_BLOCK = "block:editor"
 local actions, bindings = {}, {}
 local custom = arg[1] == "alt"
 local modifier, notation = custom and "alt" or "ctrl", custom and "M" or "C"
@@ -52,7 +52,7 @@ _G.rex = {
 }
 dofile(root .. "/rex/rex-splits.lua").setup({ mappings = custom and rex_mappings or nil })
 vim.system = function(argv, _, callback)
-  local origin = { session_id = vim.env.REX_SESSION, block_id = vim.env.REX_BLOCK }
+  local origin = { session_id = "session:test", block_id = vim.env.REX_BLOCK }
   local direction = assert(table.concat(argv, " "):match("direction=(%a+)"))
   actions.rex_splits_focus(origin, { direction = direction, wrap = true })
   callback({ code = 0, stderr = "" })

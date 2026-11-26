@@ -1,6 +1,6 @@
 -- Run: nvim --headless -u NONE -i NONE -l tests/mappings.lua
 vim.opt.rtp:prepend(vim.fn.getcwd())
-vim.env.REX_SESSION, vim.env.REX_BLOCK = "session:test", "block:test"
+vim.env.REX_BLOCK = "block:test"
 local plugin = require("rex-splits")
 local function mapped(key, mode)
   return vim.fn.maparg(key, mode or "n", false, true)
@@ -49,7 +49,7 @@ for _, mappings in ipairs({ "alt+h", { bogus = "<M-h>" }, { left = "" },
   { left = false }, { left = "<M-h>", right = "<M-h>" }, { left = "<C-M-S-Left>" } }) do
   assert(not pcall(plugin.setup, { mappings = mappings }), "invalid Neovim mappings accepted")
 end
-vim.env.REX_SESSION = nil
+vim.env.REX_BLOCK = nil
 plugin.setup({ mappings = { left = "<M-h>" } })
 absent("<M-h>")
 

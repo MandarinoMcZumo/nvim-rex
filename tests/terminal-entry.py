@@ -48,7 +48,7 @@ vim.api.nvim_create_autocmd({ "WinEnter", "ModeChanged", "TextChanged", "TextCha
 })
 vim.schedule(record)
 ''')
-    env = dict(os.environ, TERM="xterm-256color", REX_SESSION="session:test", REX_BLOCK="block:test",
+    env = dict(os.environ, TERM="xterm-256color", REX_BLOCK="block:test",
                REX_SPLITS_TEST_PLUGIN=str(plugin), REX_SPLITS_TEST_STATE=str(state_file),
                NVIM_LOG_FILE=str(temporary / "nvim.log"))
     master, slave = os.openpty()

@@ -57,8 +57,7 @@ local function rex_binary()
 end
 
 function M.in_rex()
-  return vim.env.REX_SESSION ~= nil and vim.env.REX_SESSION ~= ""
-    and vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
+  return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
 end
 
 -- Called only by the Rex entry key. Never hand this back to Rex: choosing the
@@ -98,7 +97,7 @@ function M.navigate(direction)
   -- Never invoke a shell.
   local argv = {
     binary, "--autostart=false", "--timeout", tostring(options.timeout) .. "ms",
-    "do", "-s", vim.env.REX_SESSION, "-b", vim.env.REX_BLOCK,
+    "do", "-b", vim.env.REX_BLOCK,
     "rex_splits_focus", "direction=" .. directions[letter], "wrap=" .. tostring(options.wrap),
   }
   pending = true

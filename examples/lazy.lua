@@ -5,8 +5,7 @@ return {
     main = "rex-splits",
     event = "VeryLazy",
     cond = function()
-      return vim.env.REX_SESSION ~= nil and vim.env.REX_SESSION ~= ""
-        and vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
+      return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
     end,
     opts = {},
     -- Reserve the keys so LazyVim's default mappings cannot replace them.

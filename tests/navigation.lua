@@ -1,7 +1,7 @@
 -- Run from the plugin root with nvim --headless -u NONE -i NONE -l tests/navigation.lua.
 local root = vim.fn.getcwd()
 vim.opt.rtp:prepend(root)
-vim.env.REX_SESSION, vim.env.REX_BLOCK = "session:test", "block:editor"
+vim.env.REX_BLOCK = "block:editor"
 local actions, bindings, forwarded, requests = {}, {}, {}, {}
 local custom = arg[1] == "alt"
 local modifier, notation = custom and "alt" or "ctrl", custom and "M" or "C"
@@ -64,12 +64,12 @@ companion.setup({ mappings = custom and rex_mappings or nil })
 local cli_calls = 0
 vim.system = function(argv, opts, callback)
   cli_calls = cli_calls + 1
-  eq(vim.list_slice(argv, 2, 10), {
-    "--autostart=false", "--timeout", "1000ms", "do", "-s", ctx.session_id, "-b", ctx.block_id, "rex_splits_focus",
+  eq(vim.list_slice(argv, 2, 8), {
+    "--autostart=false", "--timeout", "1000ms", "do", "-b", ctx.block_id, "rex_splits_focus",
   })
   eq(opts.timeout, 1250)
-  local direction = assert(argv[11]:match("^direction=(%a+)$"))
-  local wrap = argv[12] == "wrap=true"
+  local direction = assert(argv[9]:match("^direction=(%a+)$"))
+  local wrap = argv[10] == "wrap=true"
   cli_callback = function()
     local ok, err = pcall(actions.rex_splits_focus, ctx, { direction = direction, wrap = wrap })
     callback({ code = (ok and not fail_cli) and 0 or 1, stderr = ok and (fail_cli and "CLI unavailable" or "") or tostring(err) })
@@ -159,18 +159,18 @@ local ok = pcall(plugin.navigate, "bogus")
 eq(ok, false)
 ok = pcall(actions.rex_splits_focus, ctx, { direction = "bogus" })
 eq(ok, false)
-vim.env.REX_SESSION = nil
+vim.env.REX_BLOCK = nil
 calls = cli_calls
 plugin.navigate("h")
 eq(cli_calls, calls, "outside Rex, no CLI should run")
 
 -- The public installation spec only enables the plugin inside Rex.
-vim.env.REX_SESSION, vim.env.HERDR_ENV = ctx.session_id, "1"
+vim.env.REX_BLOCK, vim.env.HERDR_ENV = ctx.block_id, "1"
 local spec = dofile(root .. "/examples/lazy.lua")
 eq(spec[1][1], "theboxer/nvim-rex")
 eq(spec[1].main, "rex-splits")
 eq(spec[1].cond(), true)
-vim.env.REX_SESSION = nil
+vim.env.REX_BLOCK = nil
 spec = dofile(root .. "/examples/lazy.lua")
 eq(spec[1].cond(), false)
 eq(#spec, 1)

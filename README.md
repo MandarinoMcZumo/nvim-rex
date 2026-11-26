@@ -12,7 +12,7 @@ Tested with Rex `0.0.1792787366-g623b2d` (API 7).
 
 Choose one package manager. Run setup after your default window mappings.
 Mappings activate only inside Rex, when
-`REX_SESSION` and `REX_BLOCK` are set.
+`REX_BLOCK` is set.
 
 ### lazy.nvim / LazyVim
 
@@ -26,8 +26,7 @@ return {
     main = "rex-splits",
     event = "VeryLazy",
     cond = function()
-      return vim.env.REX_SESSION ~= nil and vim.env.REX_SESSION ~= ""
-        and vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
+      return vim.env.REX_BLOCK ~= nil and vim.env.REX_BLOCK ~= ""
     end,
     opts = {},
     keys = {
