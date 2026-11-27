@@ -122,6 +122,7 @@ Both components accept `setup()` without arguments. Neovim options:
 | Option | Default | Description |
 | --- | --- | --- |
 | `wrap` | `true` | Wrap at outer edges. |
+| `disable_when_zoomed` | `false` | Do not leave a zoomed Rex pane; keys stay in the app (like vim-tmux-navigator). Set on both sides. |
 | `timeout` | `1000` | Rex CLI timeout in milliseconds. |
 | `mappings` | `true` | Default Ctrl bindings; a table sets custom keys, `false` disables bindings. |
 | `rex_bin` | auto-detected | Rex CLI path; searches `PATH`, then macOS app bundles. |

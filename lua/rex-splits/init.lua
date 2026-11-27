@@ -1,6 +1,6 @@
 local M = {}
 local directions = { h = "left", j = "down", k = "up", l = "right" }
-local options = { wrap = true, timeout = 1000 }
+local options = { wrap = true, timeout = 1000, disable_when_zoomed = false }
 local pending = false
 local installed_mappings = {}
 
@@ -99,6 +99,7 @@ function M.navigate(direction)
     binary, "--autostart=false", "--timeout", tostring(options.timeout) .. "ms",
     "do", "-b", vim.env.REX_BLOCK,
     "rex_splits_focus", "direction=" .. directions[letter], "wrap=" .. tostring(options.wrap),
+    "disable_when_zoomed=" .. tostring(options.disable_when_zoomed),
   }
   pending = true
   local ok, err = pcall(vim.system, argv, { text = true, timeout = options.timeout + 250 }, function(result)
@@ -118,9 +119,10 @@ function M.navigate(direction)
 end
 
 function M.setup(opts)
-  local configured = vim.tbl_extend("force", { wrap = true, timeout = 1000 }, opts or {})
+  local configured = vim.tbl_extend("force", { wrap = true, timeout = 1000, disable_when_zoomed = false }, opts or {})
   assert(type(configured.timeout) == "number" and configured.timeout > 0, "rex-splits: timeout must be positive")
   assert(type(configured.wrap) == "boolean", "rex-splits: wrap must be boolean")
+  assert(type(configured.disable_when_zoomed) == "boolean", "rex-splits: disable_when_zoomed must be boolean")
   local mappings = navigation_mappings(configured.mappings)
   options = configured
   clear_mappings()

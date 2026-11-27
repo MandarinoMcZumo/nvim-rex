@@ -2,6 +2,7 @@
 local M = {}
 local directions = { h = "left", j = "down", k = "up", l = "right" }
 local wrap = true
+local disable_when_zoomed = false
 local installed_mappings = {}
 local action_registered = false
 local terminal = "com.superlogical.terminal"
@@ -42,10 +43,25 @@ local function is_nvim(process)
     return name == "nvim" or name == "nvim.exe"
 end
 
+-- True when the pane's tab has a zoomed pane and navigation is disabled for it.
+local function blocked_by_zoom(ctx, disabled)
+    if not disabled then return false end
+    local view = rex.session.view { session_id = ctx.session_id }
+    if not view then return false end
+    for _, window in ipairs(view.windows or {}) do
+        if window.window_id == view.active_window_id then
+            local zoomed = window.zoomed_block_id
+            return zoomed ~= nil and zoomed ~= ""
+        end
+    end
+    return false
+end
+
 -- An asynchronous request from Neovim must not move focus after the user has
 -- switched tabs/panes. Rex's focus_direction acts on the session's active pane.
-local function focus(ctx, direction, wrap)
+local function focus(ctx, direction, wrap, no_zoom)
     assert(ctx.session_id and ctx.block_id, "rex-splits: missing session or block")
+    if blocked_by_zoom(ctx, no_zoom) then return { moved = false, reason = "zoomed" } end
     local view, err = rex.session.view { session_id = ctx.session_id }
     assert(view, err)
     for _, window in ipairs(view.windows or {}) do
@@ -103,7 +119,9 @@ function M.navigate(ctx, direction)
         return false
     end
     if is_nvim(process) then return false end
-    focus(ctx, direction, wrap)
+    -- Like vim-tmux-navigator's disable_when_zoomed: pass the key to the app.
+    if blocked_by_zoom(ctx, disable_when_zoomed) then return false end
+    focus(ctx, direction, wrap, disable_when_zoomed)
     return true
 end
 
@@ -111,7 +129,10 @@ function M.setup(opts)
     opts = opts or {}
     assert(opts.wrap == nil or type(opts.wrap) == "boolean", "rex-splits: wrap must be boolean")
     local mappings = navigation_mappings(opts.mappings)
+    assert(opts.disable_when_zoomed == nil or type(opts.disable_when_zoomed) == "boolean",
+        "rex-splits: disable_when_zoomed must be boolean")
     wrap = opts.wrap ~= false
+    disable_when_zoomed = opts.disable_when_zoomed == true
     for key, handler in pairs(installed_mappings) do
         rex.unbind(key, handler)
     end
@@ -121,12 +142,14 @@ function M.setup(opts)
             name = "rex_splits_focus",
             title = "Move from Neovim to a Rex pane",
             category = "Neovim",
-            args = { direction = "string", wrap = "boolean?" },
+            args = { direction = "string", wrap = "boolean?", disable_when_zoomed = "boolean?" },
             run = function(ctx, args)
                 local direction = normalize(args.direction)
                 local should_wrap = args.wrap
                 if should_wrap == nil then should_wrap = wrap end
-                return focus(ctx, direction, should_wrap)
+                local no_zoom = args.disable_when_zoomed
+                if no_zoom == nil then no_zoom = disable_when_zoomed end
+                return focus(ctx, direction, should_wrap, no_zoom)
             end,
         }
         action_registered = true
